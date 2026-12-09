@@ -2,7 +2,9 @@
   "name": "seha-care-angular-nest-example-server",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24.0.0" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "start:dev": "nest start --watch",
     "build": "nest build",
@@ -18,8 +20,13 @@
     "rxjs": "^7.8.2"
   },
   "devDependencies": {
-    "@nestjs/cli": "^11.0.7",
+    "@nestjs/cli": "^12.0.15",
     "@types/node": "^20.19.43",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@nestjs/cli": {
+      "minimatch": "11.0.12"
+    }
   }
 }
