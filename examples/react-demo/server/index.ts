@@ -54,6 +54,27 @@ function validateSessionRequest(value: unknown): ReturnType<typeof validateStart
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new TypeError("Session request must be an object");
   }
-  const { userIdentity, initDialect, language } = value as Record<string, unknown>;
-  return validateStartSessionOptions({ userIdentity, initDialect, language });
+  const request = value as Record<string, unknown>;
+  const allowedKeys = new Set([
+    "userIdentity",
+    "initDialect",
+    "language",
+    "organizationContext",
+  ]);
+  if (Object.keys(request).some((key) => !allowedKeys.has(key))) {
+    throw new TypeError("Session request contains an unknown field");
+  }
+  if (
+    request.organizationContext !== undefined &&
+    (typeof request.organizationContext !== "object" ||
+      request.organizationContext === null ||
+      Array.isArray(request.organizationContext))
+  ) {
+    throw new TypeError("organizationContext must be an object");
+  }
+  return validateStartSessionOptions({
+    userIdentity: request.userIdentity,
+    initDialect: request.initDialect,
+    language: request.language,
+  });
 }

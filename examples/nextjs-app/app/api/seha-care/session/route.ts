@@ -8,6 +8,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+const allowedRequestKeys = new Set([
+  "organizationContext",
+  "userIdentity",
+  "initDialect",
+  "language",
+]);
+
 export async function POST(request: Request) {
   const accessCookie = (await cookies()).get("consultation_access")?.value;
   if (accessCookie !== "allowed") {
@@ -27,6 +34,12 @@ export async function POST(request: Request) {
     );
   }
   if (!isRecord(body)) {
+    return Response.json(
+      { error: "Invalid session request" },
+      { status: 400, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+  if (Object.keys(body).some((key) => !allowedRequestKeys.has(key))) {
     return Response.json(
       { error: "Invalid session request" },
       { status: 400, headers: { "Cache-Control": "no-store" } },

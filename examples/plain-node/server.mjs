@@ -93,6 +93,26 @@ function validateSessionRequest(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new TypeError("Session request must be an object");
   }
-  const { userIdentity, initDialect, language } = value;
-  return validateStartSessionOptions({ userIdentity, initDialect, language });
+  const allowedKeys = new Set([
+    "userIdentity",
+    "initDialect",
+    "language",
+    "organizationContext",
+  ]);
+  if (Object.keys(value).some((key) => !allowedKeys.has(key))) {
+    throw new TypeError("Session request contains an unknown field");
+  }
+  if (
+    value.organizationContext !== undefined &&
+    (typeof value.organizationContext !== "object" ||
+      value.organizationContext === null ||
+      Array.isArray(value.organizationContext))
+  ) {
+    throw new TypeError("organizationContext must be an object");
+  }
+  return validateStartSessionOptions({
+    userIdentity: value.userIdentity,
+    initDialect: value.initDialect,
+    language: value.language,
+  });
 }
