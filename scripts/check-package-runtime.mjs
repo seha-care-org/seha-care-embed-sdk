@@ -40,7 +40,10 @@ for (const Client of [ESM, CJS]) {
   assert.equal(request.redirect, "manual");
   assert.deepEqual(JSON.parse(request.body), { language: "ar" });
 }
-assert.deepEqual(validateStartSessionOptions({ initAgent: "knowledge" }), { initAgent: "knowledge" });
+assert.throws(
+  () => validateStartSessionOptions({ initAgent: "receptionist" }),
+  /Unknown session option: initAgent/,
+);
 globalThis.location = { origin: "http://localhost:3000" };
 assert.deepEqual(await new Browser().startSession({ language: "en" }), { sessionUrl });
 assert.equal(requests.length, 3);

@@ -27,7 +27,6 @@ describe("SehaCareEmbedClient", () => {
     await expect(
       client.startSession({
         userIdentity: "visitor-123",
-        initAgent: "knowledge",
         initDialect: "EGY",
         language: "en",
       }),
@@ -47,7 +46,6 @@ describe("SehaCareEmbedClient", () => {
         },
         body: JSON.stringify({
           userIdentity: "visitor-123",
-          initAgent: "knowledge",
           initDialect: "EGY",
           language: "en",
         }),

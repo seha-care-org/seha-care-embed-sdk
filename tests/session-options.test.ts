@@ -24,17 +24,15 @@ const invalidNextMixedProps: NextEmbedSessionProps = {
 void [validNextEndpointProps, validNextActionProps, invalidNextMetadataProps, invalidNextMixedProps];
 
 describe("validateStartSessionOptions", () => {
-  it("accepts known agents and dialects while dropping unset fields", () => {
+  it("accepts supported options while dropping unset fields", () => {
     expect(
       validateStartSessionOptions({
         userIdentity: "visitor-12",
-        initAgent: "knowledge",
         initDialect: "EGY",
         language: "ar",
       }),
     ).toEqual({
       userIdentity: "visitor-12",
-      initAgent: "knowledge",
       initDialect: "EGY",
       language: "ar",
     });
@@ -44,7 +42,7 @@ describe("validateStartSessionOptions", () => {
   it.each([
     [null, "Session options must be an object"],
     [[], "Session options must be an object"],
-    [{ initAgent: "unknown" }, "initAgent is not supported"],
+    [{ initAgent: "receptionist" }, "Unknown session option: initAgent"],
     [{ initDialect: "unknown" }, "initDialect is not supported"],
     [{ language: "EN" }, "language must be en or ar"],
     [{ language: "en-US" }, "language must be en or ar"],

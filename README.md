@@ -7,7 +7,7 @@
 | Environment | Integration |
 | --- | --- |
 | Next.js App Router | Import `EmbedSession` from `@seha-care/embed-sdk/nextjs`. Its Server Action reads the tenant key on the server; the session starts only after submit. |
-| React SPA or Angular | Use the managed component and expose `/api/seha-care/session` from your backend. The browser sends session options and any organization-specific request data to that same-origin endpoint. |
+| React SPA or Angular | Use the managed component with the default `/api/seha-care/session` endpoint or configure `sessionEndpoint` to call another HTTP or HTTPS origin. |
 | Existing session URL | Render `EmbedSessionFrame` from the React or Next.js entry, or `EmbedSessionFrameComponent` from the Angular entry. |
 | Node.js, Express, NestJS | Import `SehaCareEmbedClient` from `@seha-care/embed-sdk/server`. |
 | Other backend language | Make the same server-to-server HTTP request described below. |
@@ -73,7 +73,6 @@ export default function ConsultationPage() {
   return (
     <div style={{ width: "100%" }}>
       <EmbedSession
-        initAgent="receptionist"
         initDialect="EGY"
         language="en"
         iframeProps={{ title: "Seha Care consultation" }}
@@ -118,17 +117,25 @@ If you want the same custom header and JSON body contract used by React or Angul
   sessionEndpoint="/api/seha-care/session"
   sessionHeaders={{ "x-organization-context": "clinic-12" }}
   sessionBody={{ organizationContext: { bookingId: "booking-4821" } }}
-  initAgent="receptionist"
 />
 ```
 
-The Route Handler receives the custom header and top-level JSON fields. Authenticate and authorize every request there, validate organization data, then pass only the typed session options (`userIdentity`, `initAgent`, `initDialect`, and `language`) to the server client. Endpoint mode cannot be combined with `beforeStartAction`; that hook belongs to the SDK's default Server Action flow. Custom metadata requires an explicit endpoint. Browser requests force JSON content type, keep typed session options authoritative, and reject redirects.
+The Route Handler receives the custom header and top-level JSON fields. Authenticate and authorize every request there, validate organization data, then pass only the typed session options (`userIdentity`, `initDialect`, and `language`) to the server client. Endpoint mode cannot be combined with `beforeStartAction`; that hook belongs to the SDK's default Server Action flow. Custom metadata requires an explicit endpoint. Browser requests force JSON content type, keep typed session options authoritative, and reject redirects.
 
 For an existing session link, the Next.js entry also exports `EmbedSessionFrame`.
 
 ## React or Angular: host a server endpoint
 
-The managed browser components call the host application at `POST /api/seha-care/session` by default. A custom **same-origin** endpoint can be passed as `sessionEndpoint`. The endpoint accepts a JSON object of session options and optional organization fields, plus custom request headers, and returns `{ "sessionUrl": "https://…" }` with caching disabled. Custom body fields are merged alongside `userIdentity`, `initAgent`, `initDialect`, and `language`. These four fields are reserved for SDK session options and cannot be overridden through `sessionBody`.
+The managed browser components call the host application at `POST /api/seha-care/session` by default. Pass a relative path or a full HTTP or HTTPS URL to `sessionEndpoint` to choose another endpoint, including an API on a separate origin. The endpoint accepts a JSON object of session options and optional organization fields, plus custom request headers, and returns `{ "sessionUrl": "https://…" }` with caching disabled. Custom body fields are merged alongside `userIdentity`, `initDialect`, and `language`. These fields are reserved for SDK session options and cannot be overridden through `sessionBody`.
+
+For a separate API origin, the browser omits cookies and sends the headers configured in `sessionHeaders` along with the JSON content type. The API must allow the embedding origin, `POST`, and those headers through CORS. JSON requests and custom headers may trigger a CORS preflight. The browser never sends the Seha tenant key.
+
+```tsx
+<EmbedSession
+  sessionEndpoint="https://api.partner.example/session"
+  sessionHeaders={{ Authorization: `Bearer ${accessToken}` }}
+/>
+```
 
 The server endpoint should validate the request body, call the server client, and return only the session URL. For Express:
 
@@ -147,8 +154,8 @@ function sessionOptionsFrom(value: unknown) {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new TypeError("Session request must be an object");
   }
-  const { userIdentity, initAgent, initDialect, language } = value as Record<string, unknown>;
-  return validateStartSessionOptions({ userIdentity, initAgent, initDialect, language });
+  const { userIdentity, initDialect, language } = value as Record<string, unknown>;
+  return validateStartSessionOptions({ userIdentity, initDialect, language });
 }
 
 app.post("/api/seha-care/session", async (request, response) => {
@@ -191,7 +198,6 @@ import { EmbedSession, EmbedSessionFrame } from "@seha-care/embed-sdk/react";
 export function Consultation() {
   return (
     <EmbedSession
-      initAgent="knowledge"
       initDialect="EGY"
       language="ar"
       sessionHeaders={{ "x-organization-context": "clinic-12" }}
@@ -224,7 +230,6 @@ import {
   imports: [EmbedSessionComponent, EmbedSessionFrameComponent],
   template: `
     <seha-embed-session
-      [initAgent]="'knowledge'"
       [language]="'ar'"
       (sessionStarted)="sessionStarted($event)"
       (sessionError)="sessionFailed($event)"
@@ -239,7 +244,7 @@ export class ConsultationComponent {
 }
 ```
 
-`EmbedSessionComponent` supports `sessionEndpoint`, `sessionHeaders`, `sessionBody`, `userIdentity`, `initAgent`, `initDialect`, `language`, translated `labels`, CSS class and style inputs, iframe title/permissions/id/styles, and `sessionStarted`/`sessionError` outputs. Use `labels.expandFullscreenButton` and `labels.exitFullscreenButton` to localize the frame control. Language accepts `en` or `ar`; if omitted, the tenant's configured session language applies. For example, bind `[sessionHeaders]="{ 'x-organization-context': 'clinic-12' }"` and `[sessionBody]="{ organizationContext: { bookingId: 'booking-4821' } }"`. The iframe component checks the URL before marking it safe for the browser.
+`EmbedSessionComponent` supports `sessionEndpoint`, `sessionHeaders`, `sessionBody`, `userIdentity`, `initDialect`, `language`, translated `labels`, CSS class and style inputs, iframe title/permissions/id/styles, and `sessionStarted`/`sessionError` outputs. Use `labels.expandFullscreenButton` and `labels.exitFullscreenButton` to localize the frame control. Language accepts `en` or `ar`; if omitted, the tenant's configured session language applies. For example, bind `[sessionHeaders]="{ 'x-organization-context': 'clinic-12' }"` and `[sessionBody]="{ organizationContext: { bookingId: 'booking-4821' } }"`. The iframe component checks the URL before marking it safe for the browser.
 
 ## Server client and HTTP contract
 
@@ -251,7 +256,6 @@ import { SehaCareEmbedClient } from "@seha-care/embed-sdk/server";
 const client = new SehaCareEmbedClient(process.env.SEHA_TENANT_API_KEY ?? "");
 const { sessionUrl } = await client.startSession({
   userIdentity: "booking-4821",
-  initAgent: "receptionist",
   initDialect: "EGY",
   language: "ar",
 });
@@ -270,7 +274,6 @@ Session options are optional:
 | Option | Accepted values | Behavior |
 | --- | --- | --- |
 | `userIdentity` | string | Optional display identity; omitted values default to `visitor`. Do not use a patient name or other protected information. |
-| `initAgent` | `receptionist`, `triage`, `knowledge` | Optional initial agent. |
 | `initDialect` | `MAGHREB`, `LEV`, `MSA`, `GLF`, `EGY` | Optional Arabic dialect preference. |
 | `language` | `en`, `ar` | Optional consultation language. Omitted values use the tenant's configured session language. |
 | `signal` | `AbortSignal` | Optional local request cancellation. |
@@ -284,25 +287,24 @@ import { SehaCareEmbedClient } from "@seha-care/embed-sdk/client";
 
 const client = new SehaCareEmbedClient();
 const { sessionUrl } = await client.startSession({
-  initAgent: "receptionist",
   language: "en",
   headers: { "x-organization-context": "clinic-12" },
   body: { organizationContext: { bookingId: "booking-4821" } },
 });
 ```
 
-These values go to your own `/api/seha-care/session` endpoint. Do not put secrets in browser-supplied headers or body fields. Validate organization data on your server and pass only supported session options (`userIdentity`, `initAgent`, `initDialect`, and `language`) to `SehaCareEmbedClient`. Language is optional; omitting it lets the tenant's configured value apply.
+These values go to your own `/api/seha-care/session` endpoint. Keep tenant and service credentials on the server. Pass a user token in browser headers only when your host application is designed to expose it to browser code. Validate organization data on your server and pass only supported session options (`userIdentity`, `initDialect`, and `language`) to `SehaCareEmbedClient`. Language is optional; omitting it lets the tenant's configured value apply.
 
 ## Security and display
 
 - A session URL contains a bearer token. Give it only to the intended browser session; do not log, analyze, persist, or put it in a shareable link.
 - Do not log tenant keys, upstream error bodies, or participant information. SDK errors expose a safe status and category rather than an upstream body.
 - Allow the Seha Care origin in the host page's `frame-src` Content Security Policy. Camera and microphone use depends on HTTPS, browser permission, and iframe `allow="camera; microphone; autoplay; fullscreen"`.
-- Server-to-server calls do not use browser CORS. Browser session-start calls should stay same-origin through the host endpoint or its development proxy.
+- Server-to-server calls do not use browser CORS. Browser session-start calls can use a same-origin endpoint or a separate API origin that allows the embedding site through CORS. Cross-origin requests omit cookies.
 
 ## Migration from 0.1.x
 
-Version `0.1.0` removes the insecure browser key flow. Replace `EmbedSession tenantApiKey={...}` and `new SehaCareEmbedClient(tenantApiKey)` in browser code with the keyless browser client and a host server endpoint, or use the Next.js `/nextjs` component. Remove `VITE_SEHA_API_BASE_URL`, `VITE_SEHA_TENANT_API_KEY`, and the `__SEHA_API_BASE_URL__` build define. The React demo shows an Express endpoint and Vite development proxy. Add `knowledge` where you want the backend's knowledge agent.
+Version `0.1.0` removes the insecure browser key flow. Replace `EmbedSession tenantApiKey={...}` and `new SehaCareEmbedClient(tenantApiKey)` in browser code with the keyless browser client and a host server endpoint, or use the Next.js `/nextjs` component. Remove any `initAgent` inputs from SDK calls. Remove `VITE_SEHA_API_BASE_URL`, `VITE_SEHA_TENANT_API_KEY`, and the `__SEHA_API_BASE_URL__` build define. The React demo shows an Express endpoint and Vite development proxy.
 
 ## Development and checks
 

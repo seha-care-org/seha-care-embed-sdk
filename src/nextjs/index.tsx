@@ -9,7 +9,6 @@ import {
 import type { EmbedSessionFrameProps } from "../react/frame.js";
 import type {
   ArabicDialect,
-  EmbeddedAgent,
   SessionLanguage,
   StartEmbeddedSessionRequest,
 } from "../shared/types.js";
@@ -20,7 +19,6 @@ export type { SessionLanguage } from "../shared/types.js";
 
 interface NextEmbedSessionBaseProps {
   userIdentity?: string;
-  initAgent?: EmbeddedAgent;
   initDialect?: ArabicDialect;
   language?: SessionLanguage;
   labels?: Partial<EmbedSessionLabels>;

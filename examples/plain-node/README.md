@@ -31,6 +31,6 @@ The same flow works with any server that can make an HTTPS request:
 1. Keep the tenant key in private server configuration.
 2. Send `POST /api/v1/session/embed/start-session` to the Seha Care frontend origin with `x-tenant-api-key` and a JSON body containing the optional session options.
 3. Return only `{ sessionUrl }` from your own authorized, no-store endpoint.
-4. In the browser, call that same-origin endpoint and put `sessionUrl` in an iframe.
+4. In the browser, call that endpoint and put `sessionUrl` in an iframe.
 
 Do not return or log the tenant key or log the session URL. Allow the Seha Care frontend origin in the embedding page's `frame-src` CSP.

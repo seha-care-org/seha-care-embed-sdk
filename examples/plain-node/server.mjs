@@ -93,6 +93,6 @@ function validateSessionRequest(value) {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new TypeError("Session request must be an object");
   }
-  const { userIdentity, initAgent, initDialect, language } = value;
-  return validateStartSessionOptions({ userIdentity, initAgent, initDialect, language });
+  const { userIdentity, initDialect, language } = value;
+  return validateStartSessionOptions({ userIdentity, initDialect, language });
 }

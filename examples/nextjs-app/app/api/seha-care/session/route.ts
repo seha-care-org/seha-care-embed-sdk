@@ -49,7 +49,6 @@ export async function POST(request: Request) {
   try {
     options = validateStartSessionOptions({
       userIdentity: body.userIdentity,
-      initAgent: body.initAgent,
       initDialect: body.initDialect,
       language: body.language,
     });

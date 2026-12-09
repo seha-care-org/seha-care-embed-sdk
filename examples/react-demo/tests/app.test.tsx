@@ -31,7 +31,7 @@ describe("React SDK demo", () => {
       expect.objectContaining({
         credentials: "same-origin",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ userIdentity: "Demo visitor", initAgent: "receptionist" }),
+        body: JSON.stringify({ userIdentity: "Demo visitor" }),
       }),
     );
   });

@@ -106,7 +106,6 @@ async function smokeExample(name, relativeDirectory, entryFile, args = []) {
         "x-organization-context": "clinic-12",
       },
       body: JSON.stringify({
-        initAgent: "knowledge",
         initDialect: "EGY",
         language: "ar",
         organizationContext: { bookingId: "booking-4821", flags: ["returning"] },
@@ -117,7 +116,6 @@ async function smokeExample(name, relativeDirectory, entryFile, args = []) {
     assert.deepEqual(await response.json(), { sessionUrl });
     assert.equal(upstreamCalls, 1, `${name} should make exactly one authorized upstream request`);
     assert.deepEqual(upstreamRequests[0]?.body, {
-      initAgent: "knowledge",
       initDialect: "EGY",
       language: "ar",
     });

@@ -47,7 +47,7 @@ The demo uses the managed component:
 import { EmbedSession } from "@seha-care/embed-sdk/react";
 
 export function Consultation() {
-  return <EmbedSession initAgent="receptionist" />;
+  return <EmbedSession />;
 }
 ```
 

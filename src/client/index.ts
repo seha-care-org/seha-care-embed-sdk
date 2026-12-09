@@ -12,14 +12,13 @@ export { EmbeddedSessionRequestError } from "../shared/client-core.js";
 export type {
   ArabicDialect,
   BrowserStartEmbeddedSessionOptions,
-  EmbeddedAgent,
   SessionLanguage,
   StartEmbeddedSessionOptions,
   StartEmbeddedSessionRequest,
   StartEmbeddedSessionResponse,
 } from "../shared/types.js";
 
-/** Browser client for a same-origin session endpoint hosted by the application. */
+/** Browser client for an HTTP or HTTPS session endpoint. */
 export class SehaCareEmbedClient {
   private readonly endpoint: string;
 

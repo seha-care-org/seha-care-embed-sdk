@@ -1,12 +1,10 @@
 export const DEFAULT_SESSION_ENDPOINT = "/api/seha-care/session";
 
-export type EmbeddedAgent = "receptionist" | "triage" | "knowledge";
 export type ArabicDialect = "MAGHREB" | "LEV" | "MSA" | "GLF" | "EGY";
 export type SessionLanguage = "en" | "ar";
 
 export interface StartEmbeddedSessionOptions {
   userIdentity?: string;
-  initAgent?: EmbeddedAgent;
   initDialect?: ArabicDialect;
   language?: SessionLanguage;
   signal?: AbortSignal;
@@ -19,7 +17,6 @@ export interface BrowserStartEmbeddedSessionOptions extends StartEmbeddedSession
 
 export interface StartEmbeddedSessionRequest {
   userIdentity?: string;
-  initAgent?: EmbeddedAgent;
   initDialect?: ArabicDialect;
   language?: SessionLanguage;
 }
@@ -42,20 +39,12 @@ export function validateStartSessionOptions(value: unknown): StartEmbeddedSessio
   }
 
   const options = value as Record<string, unknown>;
-  const allowedKeys = new Set(["userIdentity", "initAgent", "initDialect", "language"]);
+  const allowedKeys = new Set(["userIdentity", "initDialect", "language"]);
   for (const key of Object.keys(options)) {
     if (!allowedKeys.has(key)) throw new TypeError(`Unknown session option: ${key}`);
   }
   if (options.userIdentity !== undefined && typeof options.userIdentity !== "string") {
     throw new TypeError("userIdentity must be a string");
-  }
-  if (
-    options.initAgent !== undefined &&
-    options.initAgent !== "receptionist" &&
-    options.initAgent !== "triage" &&
-    options.initAgent !== "knowledge"
-  ) {
-    throw new TypeError("initAgent is not supported");
   }
   if (
     options.initDialect !== undefined &&
@@ -73,7 +62,6 @@ export function validateStartSessionOptions(value: unknown): StartEmbeddedSessio
 
   return {
     ...(options.userIdentity !== undefined ? { userIdentity: options.userIdentity } : {}),
-    ...(options.initAgent !== undefined ? { initAgent: options.initAgent } : {}),
     ...(options.initDialect !== undefined ? { initDialect: options.initDialect } : {}),
     ...(options.language !== undefined ? { language: options.language } : {}),
   } as StartEmbeddedSessionRequest;
@@ -169,7 +157,7 @@ function validateBrowserSessionRequest(value: unknown): {
     throw new TypeError("Session options must be an object");
   }
   const options = value as Record<string, unknown>;
-  const optionKeys = ["userIdentity", "initAgent", "initDialect", "language"] as const;
+  const optionKeys = ["userIdentity", "initDialect", "language"] as const;
   const allowedKeys = new Set([...optionKeys, "headers", "body", "signal"]);
   for (const key of Object.keys(options)) {
     if (!allowedKeys.has(key)) throw new TypeError(`Unknown session option: ${key}`);
@@ -197,7 +185,7 @@ function validateBrowserSessionRequest(value: unknown): {
       throw new TypeError("Session body must be JSON-serializable");
     }
   }
-  for (const key of optionKeys) delete customBody[key];
+  for (const key of [...optionKeys, "initAgent"] as const) delete customBody[key];
 
   const customHeaders = options.headers;
   if (customHeaders !== undefined &&

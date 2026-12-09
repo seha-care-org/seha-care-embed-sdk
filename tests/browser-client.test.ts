@@ -9,7 +9,7 @@ describe("browser SehaCareEmbedClient", () => {
     vi.unstubAllGlobals();
   });
 
-  it("uses a same-origin endpoint and never sends a tenant key", async () => {
+  it("uses the default endpoint and never sends a tenant key", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
       Response.json({ sessionUrl: "https://app.example.com/en/embed/session/token" }),
     );
@@ -17,7 +17,7 @@ describe("browser SehaCareEmbedClient", () => {
     const client = new SehaCareEmbedClient();
 
     await expect(
-      client.startSession({ userIdentity: "visitor", initAgent: "triage" }),
+      client.startSession({ userIdentity: "visitor" }),
     ).resolves.toEqual({
       sessionUrl: "https://app.example.com/en/embed/session/token",
     });
@@ -30,7 +30,7 @@ describe("browser SehaCareEmbedClient", () => {
         credentials: "same-origin",
         redirect: "error",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ userIdentity: "visitor", initAgent: "triage" }),
+        body: JSON.stringify({ userIdentity: "visitor" }),
       }),
     );
     expect(fetchMock.mock.calls[0]?.[1]?.headers).not.toHaveProperty("x-tenant-api-key");
@@ -44,7 +44,6 @@ describe("browser SehaCareEmbedClient", () => {
     const client = new SehaCareEmbedClient();
 
     await client.startSession({
-      initAgent: "knowledge",
       language: "ar",
       headers: {
         "Content-Type": "text/plain",
@@ -66,7 +65,6 @@ describe("browser SehaCareEmbedClient", () => {
     expect(request?.redirect).toBe("error");
     expect(JSON.parse(String(request?.body))).toEqual({
       organizationContext: { appointmentId: "booking-4821", tags: ["returning"] },
-      initAgent: "knowledge",
       language: "ar",
     });
   });

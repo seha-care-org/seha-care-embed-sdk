@@ -38,7 +38,10 @@ describe("Angular embed components", () => {
     fixture.componentRef.setInput("initDialect", "LEV");
     fixture.componentRef.setInput("language", "ar");
     fixture.componentRef.setInput("sessionHeaders", { "X-Organization-Id": "clinic-12" });
-    fixture.componentRef.setInput("sessionBody", { organizationContext: { bookingId: "booking-4821" } });
+    fixture.componentRef.setInput("sessionBody", {
+      organizationContext: { bookingId: "booking-4821" },
+      initAgent: "legacy-body-value",
+    });
     fixture.componentRef.setInput("labels", { heading: "Start a consultation" });
     fixture.componentRef.setInput("className", "host-widget");
     const started = vi.fn();

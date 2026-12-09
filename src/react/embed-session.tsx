@@ -11,7 +11,6 @@ import {
 import {
   SehaCareEmbedClient,
   type ArabicDialect,
-  type EmbeddedAgent,
   type SessionLanguage,
 } from "../client/index.js";
 import { EmbedSessionFrame, type EmbedSessionFrameProps } from "./frame.js";
@@ -42,7 +41,6 @@ export interface EmbedSessionProps {
     options: StartEmbeddedSessionRequest,
   ) => Promise<StartEmbeddedSessionResponse>;
   userIdentity?: string;
-  initAgent?: EmbeddedAgent;
   initDialect?: ArabicDialect;
   language?: SessionLanguage;
   labels?: Partial<EmbedSessionLabels>;
@@ -73,7 +71,6 @@ export function EmbedSession({
   sessionBody,
   startSession: startSessionAction,
   userIdentity,
-  initAgent,
   initDialect,
   language,
   labels,
@@ -125,7 +122,6 @@ export function EmbedSession({
           : visitorIdentity
             ? { userIdentity: visitorIdentity }
             : {}),
-        ...(initAgent ? { initAgent } : {}),
         ...(initDialect ? { initDialect } : {}),
         ...(language !== undefined ? { language } : {}),
       };

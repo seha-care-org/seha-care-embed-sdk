@@ -9,7 +9,6 @@ export default function HomePage() {
       <section id="public-visitor">
         <h2>Public visitor</h2>
         <EmbedSession
-          initAgent="receptionist"
           className="consultation"
           iframeProps={{ title: "Seha Care visitor consultation" }}
         />
@@ -18,7 +17,6 @@ export default function HomePage() {
         <h2>Consultation with host authorization</h2>
         <EmbedSession
           beforeStartAction={requireConsultationAccess}
-          initAgent="receptionist"
           language="ar"
           className="consultation"
         />
@@ -29,7 +27,6 @@ export default function HomePage() {
           sessionEndpoint="/api/seha-care/session"
           sessionHeaders={{ "x-organization-context": "clinic-12" }}
           sessionBody={{ organizationContext: { bookingId: "booking-4821" } }}
-          initAgent="receptionist"
           language="en"
           className="consultation"
         />

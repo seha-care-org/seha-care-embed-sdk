@@ -11,7 +11,6 @@ import { EmbedSessionComponent } from "@seha-care/embed-sdk/angular";
       <p>The managed component starts the session after the visitor selects Start session.</p>
       <seha-embed-session
         className="consultation"
-        [initAgent]="'receptionist'"
       />
     </main>
   `,

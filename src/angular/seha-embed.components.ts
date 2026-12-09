@@ -28,7 +28,6 @@ import {
 } from "./session-client.js";
 import type {
   ArabicDialect,
-  EmbeddedAgent,
   SessionLanguage,
   StartEmbeddedSessionRequest,
   StartEmbeddedSessionResponse,
@@ -244,7 +243,6 @@ export class EmbedSessionComponent {
   @Input() sessionHeaders: Record<string, string> = {};
   @Input() sessionBody: Record<string, unknown> = {};
   @Input() userIdentity: string | undefined;
-  @Input() initAgent: EmbeddedAgent | undefined;
   @Input() initDialect: ArabicDialect | undefined;
   @Input() language: SessionLanguage | undefined;
   @Input() labels: Partial<EmbedSessionLabels> = {};
@@ -307,7 +305,6 @@ export class EmbedSessionComponent {
           : this.enteredIdentity.trim()
             ? { userIdentity: this.enteredIdentity.trim() }
             : {}),
-        ...(this.initAgent ? { initAgent: this.initAgent } : {}),
         ...(this.initDialect ? { initDialect: this.initDialect } : {}),
         ...(this.language !== undefined ? { language: this.language } : {}),
       };

@@ -1,15 +1,12 @@
 export const EMBEDDED_SESSION_PATH = "/api/v1/session/embed/start-session";
 export const DEFAULT_SESSION_ENDPOINT = "/api/seha-care/session";
 
-export type EmbeddedAgent = "receptionist" | "triage" | "knowledge";
-
 export type SessionLanguage = "en" | "ar";
 
 export type ArabicDialect = "MAGHREB" | "LEV" | "MSA" | "GLF" | "EGY";
 
 export interface StartEmbeddedSessionOptions {
   userIdentity?: string;
-  initAgent?: EmbeddedAgent;
   initDialect?: ArabicDialect;
   language?: SessionLanguage;
   signal?: AbortSignal;
@@ -36,7 +33,8 @@ export interface ValidatedBrowserSessionRequest {
   signal?: AbortSignal;
 }
 
-const SESSION_OPTION_KEYS = ["userIdentity", "initAgent", "initDialect", "language"] as const;
+const SESSION_OPTION_KEYS = ["userIdentity", "initDialect", "language"] as const;
+const RESERVED_SESSION_BODY_KEYS = [...SESSION_OPTION_KEYS, "initAgent"] as const;
 
 /** Validate browser-only metadata and combine it with the validated session options. */
 export function validateBrowserSessionRequest(
@@ -84,7 +82,7 @@ function serializeCustomBody(value: unknown): Record<string, unknown> {
   if (!isRecord(parsed)) throw new TypeError("Session body must serialize to a JSON object");
 
   const result = { ...parsed };
-  for (const key of SESSION_OPTION_KEYS) delete result[key];
+  for (const key of RESERVED_SESSION_BODY_KEYS) delete result[key];
   return result;
 }
 
@@ -122,21 +120,13 @@ export function validateStartSessionOptions(value: unknown): StartEmbeddedSessio
   }
 
   const options = value as Record<string, unknown>;
-  const allowedKeys = new Set(["userIdentity", "initAgent", "initDialect", "language"]);
+  const allowedKeys = new Set(["userIdentity", "initDialect", "language"]);
   for (const key of Object.keys(options)) {
     if (!allowedKeys.has(key)) throw new TypeError(`Unknown session option: ${key}`);
   }
 
   if (options.userIdentity !== undefined && typeof options.userIdentity !== "string") {
     throw new TypeError("userIdentity must be a string");
-  }
-  if (
-    options.initAgent !== undefined &&
-    options.initAgent !== "receptionist" &&
-    options.initAgent !== "triage" &&
-    options.initAgent !== "knowledge"
-  ) {
-    throw new TypeError("initAgent is not supported");
   }
   if (
     options.initDialect !== undefined &&
@@ -154,7 +144,6 @@ export function validateStartSessionOptions(value: unknown): StartEmbeddedSessio
 
   return {
     ...(options.userIdentity !== undefined ? { userIdentity: options.userIdentity } : {}),
-    ...(options.initAgent !== undefined ? { initAgent: options.initAgent } : {}),
     ...(options.initDialect !== undefined ? { initDialect: options.initDialect } : {}),
     ...(options.language !== undefined ? { language: options.language } : {}),
   } as StartEmbeddedSessionRequest;

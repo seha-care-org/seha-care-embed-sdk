@@ -16,7 +16,6 @@ export function App() {
       </header>
 
       <EmbedSession
-        initAgent="receptionist"
         className="demo-embed-session"
         iframeProps={{
           id: "telehealth-iframe",

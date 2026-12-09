@@ -23,7 +23,7 @@ describe("Next.js session integration", () => {
   it("creates a session only after submit, with the key in the server request", async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ sessionUrl }));
     vi.stubGlobal("fetch", fetchMock);
-    render(<EmbedSession initAgent="knowledge" language="ar" />);
+    render(<EmbedSession language="ar" />);
     expect(fetchMock).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole("button", { name: "Start session" }));
@@ -31,18 +31,18 @@ describe("Next.js session integration", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [, request] = fetchMock.mock.calls[0]!;
     expect(request.headers["x-tenant-api-key"]).toBe(tenantKey);
-    expect(JSON.parse(request.body)).toEqual({ initAgent: "knowledge", language: "ar" });
+    expect(JSON.parse(request.body)).toEqual({ language: "ar" });
   });
 
   it("authorizes each start with validated options before contacting the API", async () => {
     const fetchMock = vi.fn().mockResolvedValue(Response.json({ sessionUrl }));
     vi.stubGlobal("fetch", fetchMock);
     const authorize = vi.fn(async (options) => {
-      expect(options).toEqual({ initAgent: "triage" });
+      expect(options).toEqual({ language: "ar" });
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    await expect(executeStartEmbeddedSession(authorize, { initAgent: "triage" }))
+    await expect(executeStartEmbeddedSession(authorize, { language: "ar" }))
       .resolves.toEqual({ sessionUrl });
     expect(authorize).toHaveBeenCalledTimes(1);
     expect(fetchMock).toHaveBeenCalledTimes(1);
