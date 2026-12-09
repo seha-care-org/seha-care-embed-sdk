@@ -120,7 +120,7 @@ describe("SehaCareEmbedClient", () => {
   });
 
   it.each(["unset", "", "   "])(
-    "uses the demo API origin when SEHA_API_BASE_URL is %s",
+    "uses the portal API origin when SEHA_API_BASE_URL is %s",
     async (baseUrlState) => {
       if (baseUrlState === "unset") {
         delete process.env.SEHA_API_BASE_URL;
@@ -137,7 +137,7 @@ describe("SehaCareEmbedClient", () => {
       await client.startSession();
 
       expect(fetchMock).toHaveBeenCalledWith(
-        "https://demo.seha-care.com/api/v1/session/embed/start-session",
+        "https://portal.seha-care.com/api/v1/session/embed/start-session",
         expect.anything(),
       );
     },

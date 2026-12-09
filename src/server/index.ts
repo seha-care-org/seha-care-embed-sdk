@@ -6,7 +6,7 @@ import type {
   StartEmbeddedSessionResponse,
 } from "../shared/types.js";
 
-const DEFAULT_API_BASE_URL = "https://demo.seha-care.com";
+const DEFAULT_API_BASE_URL = "https://portal.seha-care.com";
 
 export { EmbeddedSessionRequestError } from "../shared/client-core.js";
 export { validateStartSessionOptions } from "../shared/client-core.js";

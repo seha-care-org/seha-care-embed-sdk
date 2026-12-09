@@ -12,7 +12,7 @@ assert.equal(typeof required.validateStartSessionOptions, "function");
 
 for (const Client of [imported.SehaCareEmbedClient, required.SehaCareEmbedClient]) {
   const client = new Client("synthetic-format-check-key", {
-    apiBaseUrl: "https://demo.seha-care.com",
+    apiBaseUrl: "https://portal.seha-care.com",
   });
   assert.equal(typeof client.startSession, "function");
 }
@@ -23,7 +23,7 @@ const requestedUrls = [];
 delete process.env.SEHA_API_BASE_URL;
 globalThis.fetch = async (input) => {
   requestedUrls.push(String(input));
-  return Response.json({ sessionUrl: "https://demo.seha-care.com/en/embed/session/token" });
+  return Response.json({ sessionUrl: "https://portal.seha-care.com/en/embed/session/token" });
 };
 
 try {
@@ -40,8 +40,8 @@ try {
 }
 
 assert.deepEqual(requestedUrls, [
-  "https://demo.seha-care.com/api/v1/session/embed/start-session",
-  "https://demo.seha-care.com/api/v1/session/embed/start-session",
+  "https://portal.seha-care.com/api/v1/session/embed/start-session",
+  "https://portal.seha-care.com/api/v1/session/embed/start-session",
 ]);
 
 console.log("/server exports load through ESM and CommonJS and use the default API origin.");

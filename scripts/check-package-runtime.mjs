@@ -35,7 +35,7 @@ globalThis.fetch = async (url, request) => {
 for (const Client of [ESM, CJS]) {
   assert.deepEqual(await new Client("synthetic-package-key").startSession({ language: "ar" }), { sessionUrl });
   const { url, request } = requests.at(-1);
-  assert.equal(url, "https://demo.seha-care.com/api/v1/session/embed/start-session");
+  assert.equal(url, "https://portal.seha-care.com/api/v1/session/embed/start-session");
   assert.equal(request.headers["x-tenant-api-key"], "synthetic-package-key");
   assert.equal(request.redirect, "manual");
   assert.deepEqual(JSON.parse(request.body), { language: "ar" });
