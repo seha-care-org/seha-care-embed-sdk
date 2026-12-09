@@ -130,7 +130,7 @@ jobs:
           status=0
           for directory in . examples/react-demo examples/nextjs-app examples/angular-nest/client examples/angular-nest/server examples/plain-node; do
             echo "Auditing $directory"
-            npm audit --prefix "$directory" --package-lock-only --audit-level=high || status=1
+            npm audit --prefix "$directory" --package-lock-only --audit-level=low || status=1
           done
           exit "$status"
 
