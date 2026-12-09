@@ -4,7 +4,7 @@ The Angular app uses the SDK's standalone components and posts to its same-origi
 
 ## Requirements
 
-- Node.js 24 and npm 11
+- Node.js 24.15 or newer and npm 11
 - A Seha Care frontend origin and tenant API key
 
 ## Install and run
