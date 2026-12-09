@@ -74,16 +74,15 @@ export function createBrowserEndpoint(endpoint: string): string {
   try {
     url = new URL(endpoint, globalThis.location.origin);
   } catch {
-    throw new TypeError("sessionEndpoint must be a same-origin HTTP or HTTPS URL");
+    throw new TypeError("sessionEndpoint must be an absolute HTTP or HTTPS URL");
   }
 
   if (
     (url.protocol !== "https:" && url.protocol !== "http:") ||
     url.username !== "" ||
-    url.password !== "" ||
-    url.origin !== globalThis.location.origin
+    url.password !== ""
   ) {
-    throw new TypeError("sessionEndpoint must be a same-origin HTTP or HTTPS URL");
+    throw new TypeError("sessionEndpoint must be an absolute HTTP or HTTPS URL");
   }
 
   return url.toString();

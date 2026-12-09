@@ -79,20 +79,19 @@ export function validateStartSessionOptions(value: unknown): StartEmbeddedSessio
   } as StartEmbeddedSessionRequest;
 }
 
-export function createSameOriginEndpoint(value: string, origin: string): string {
+export function createBrowserEndpoint(value: string, origin: string): string {
   let url: URL;
   try {
     url = new URL(value, origin);
   } catch {
-    throw new TypeError("sessionEndpoint must be a same-origin HTTP or HTTPS URL");
+    throw new TypeError("sessionEndpoint must be an absolute HTTP or HTTPS URL");
   }
   if (
     (url.protocol !== "http:" && url.protocol !== "https:") ||
     url.username !== "" ||
-    url.password !== "" ||
-    url.origin !== origin
+    url.password !== ""
   ) {
-    throw new TypeError("sessionEndpoint must be a same-origin HTTP or HTTPS URL");
+    throw new TypeError("sessionEndpoint must be an absolute HTTP or HTTPS URL");
   }
   return url.toString();
 }

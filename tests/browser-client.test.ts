@@ -129,9 +129,24 @@ describe("browser SehaCareEmbedClient", () => {
     });
   });
 
-  it("rejects a cross-origin endpoint", () => {
-    expect(() => new SehaCareEmbedClient("https://other.example.com/session")).toThrow(
-      "same-origin HTTP or HTTPS URL",
+  it("sends a cross-origin request without browser cookies", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      Response.json({ sessionUrl: "https://app.example.com/en/embed/session/token" }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const client = new SehaCareEmbedClient("https://api.partner.example/session");
+
+    await client.startSession({ headers: { Authorization: "Bearer test-token" } });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://api.partner.example/session",
+      expect.objectContaining({
+        credentials: "same-origin",
+        headers: {
+          authorization: "Bearer test-token",
+          "content-type": "application/json",
+        },
+      }),
     );
   });
 

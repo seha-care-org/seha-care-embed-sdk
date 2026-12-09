@@ -30,11 +30,11 @@ describe("Angular embed components", () => {
     TestBed.resetTestingModule();
   });
 
-  it("posts trimmed options to the same-origin endpoint and renders the iframe", async () => {
+  it("posts trimmed options to a configured API origin and renders the iframe", async () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ sessionUrl }));
     vi.stubGlobal("fetch", fetchMock);
     const component = fixture.componentInstance;
-    fixture.componentRef.setInput("initAgent", "knowledge");
+    fixture.componentRef.setInput("sessionEndpoint", "https://api.partner.example/session");
     fixture.componentRef.setInput("initDialect", "LEV");
     fixture.componentRef.setInput("language", "ar");
     fixture.componentRef.setInput("sessionHeaders", { "X-Organization-Id": "clinic-12" });
@@ -56,7 +56,7 @@ describe("Angular embed components", () => {
     fixture.detectChanges();
 
     expect(fetchMock).toHaveBeenCalledWith(
-      "http://localhost:3000/api/seha-care/session",
+      "https://api.partner.example/session",
       expect.objectContaining({
         method: "POST",
         cache: "no-store",
@@ -69,7 +69,6 @@ describe("Angular embed components", () => {
         body: JSON.stringify({
           organizationContext: { bookingId: "booking-4821" },
           userIdentity: "Demo visitor",
-          initAgent: "knowledge",
           initDialect: "LEV",
           language: "ar",
         }),

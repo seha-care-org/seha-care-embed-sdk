@@ -21,7 +21,7 @@ import {
   SafeResourceUrl,
 } from "@angular/platform-browser";
 import {
-  createSameOriginEndpoint,
+  createBrowserEndpoint,
   DEFAULT_SESSION_ENDPOINT,
   EmbeddedSessionRequestError,
   requestBrowserSession,
@@ -311,7 +311,7 @@ export class EmbedSessionComponent {
         ...(this.initDialect ? { initDialect: this.initDialect } : {}),
         ...(this.language !== undefined ? { language: this.language } : {}),
       };
-      const endpoint = createSameOriginEndpoint(
+      const endpoint = createBrowserEndpoint(
         this.sessionEndpoint,
         this.document.location.origin,
       );
